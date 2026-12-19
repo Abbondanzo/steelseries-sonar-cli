@@ -2,7 +2,7 @@
 
 CLI to get/set audio device routing in [SteelSeries Sonar](https://steelseries.com/gg/sonar) via its local HTTP API.
 
-If SteelSeries GG is not running, commands will attempt to start it automatically.
+If SteelSeries GG is not running, commands will start it automatically and wait (up to 90s, configurable with `SONAR_START_TIMEOUT=<seconds>`) for Sonar to finish initialising. If GG is already running but Sonar isn't ready yet, commands wait for it rather than restarting GG.
 
 ## Usage
 
@@ -18,7 +18,9 @@ node index.js <command> [options]
 node index.js set --output <id-or-name> --input <id-or-name>
 ```
 
-Values starting with `{` are treated as Windows audio endpoint IDs; anything else is matched as a partial name against Sonar's device list.
+Values starting with `{` are treated as Windows audio endpoint IDs; anything else is matched against Sonar's device list (exact name first, then a unique partial match; disconnected devices are skipped). After each change the routing is read back from Sonar and retried if it didn't stick.
+
+Endpoint IDs can change when a headset is re-paired or drivers update, so names are usually more reliable than IDs. `list` shows which device each stream is routed to and warns if Sonar is pointing at a device that no longer exists.
 
 ```sh
 node index.js set --output "Arctis 9 Game"
@@ -39,7 +41,7 @@ node index.js unmute chatCapture
 node index.js volume game 0.8
 ```
 
-**`list [--all]`** - List audio devices known to Sonar. Sonar's own virtual devices are hidden by default.
+**`list [--all]`** - List audio devices known to Sonar and the current routing. Sonar's own virtual devices are hidden by default.
 
 ```
 node index.js list
